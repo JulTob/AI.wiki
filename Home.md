@@ -4,8 +4,8 @@
 <img 
 src="https://cdn1.thr.com/sites/default/files/2018/01/the_terminator_still.jpg" 
 alt="Me looking at the mirror." 
- width="288" 
-height="188" 
+ width="250" 
+height="150" 
 align="right">
 
 
