@@ -2,8 +2,7 @@
 [<img 
 src="http://img.youtube.com/vi/bxe2T-V8XRs/0.jpg" 
 alt="NN" 
- width="228" 
-height="128" 
+ width="200" 
 align="right">
 ](https://youtu.be/bxe2T-V8XRs)
 
@@ -15,25 +14,23 @@ Let’s start by mapping out what we are attempting to create in order to make t
 
 Let’s go ahead and start some of our programming as we move along. Open up your go-to text editor, create a new Python 3 file, and let’s add our only library; NumPy. This is the most popular choice for linear algebra operations.
 
+```py
 import numpy as np
+```
 
 Now we can create our training set of **Inputs** and corresponding **Outputs**.
 
-ts\_inputs \= np.array(\[\[0,0,1,0\],
+```py
+ts_inputs = np.array([[0,0,1,0],
+                      [1,1,1,0],
+                      [1,0,1,1],
+                      [0,1,1,1],
+                      [0,1,0,1],
+                      [1,1,1,1],
+                      [0,0,0,0]])
 
-                     \[1,1,1,0\],
-
-                     \[1,0,1,1\],
-
-                     \[0,1,1,1\],
-
-                     \[0,1,0,1\],
-
-                     \[1,1,1,1\],
-
-                     \[0,0,0,0\]\])
-
-ts\_outputs \= np.array(\[\[0,1,1,0,0,1,0\]\]).T
+ts_outputs = np.array([[0,1,1,0,0,1,0]]).T
+```
 
 I created a NumPy array for our vectors which will be needed later for a few matrix calculations. I also transposed the **Outputs** since this will be needed a little later on. Now, let’s go ahead and take a look into the logic that I am using to produce the desired **Outputs** from the **Inputs**. There are **7 vectors** in our **Input**, and **7 values** as ONE vector in our **Output**. By now you can easily see that each **Input** vector corresponds to an **Output** value.
 
@@ -44,21 +41,29 @@ I created a NumPy array for our vectors which will be needed later for a few mat
 
 The pattern shouldn’t be too hard to find, but if you are still stumped and would like to know what I’m doing… the first value in each **Input** vector is equal to the **Output**. Yup, that’s it\! Remember, since we don’t have any **Hidden** **Layers**, it is important that we are only attempting to create a linear classifier. Now, let’s create a class where we can we can construct our **Perceptron**.
 
+```py
 class Perceptron():
 
-   def \_\_init\_\_(self):
+   def __init__(self):
+```
+
 
 Great, now when this is “initialized”, we will go ahead and also initialize our **Synapses**. This only needs to be done once to give it some random values. NumPy’s random number generator is perfect for this.
 
+```py
 class Perceptron():
 
-   def \_\_init\_\_(self):
+   def __init__(self):
 
-       **self.synapse\_weights \= np.random.rand(4,1)**
+       self.synapse_weights = np.random.rand(4,1)
+```
 
 Now would be a good time to quickly discuss what the **synapse\_weights** represents in the overall framework of our model. Each **Neuron** is connected to another **Neuron** via **Synapses**. Since our **Perceptron** has only an **Input** and **Output**, (no hidden layers), each **Input** **Neuron** is connected to the **Output** **Neuron**. Fig. 1 below attempts to depict this better. Obviously, the **weighting** will be incorrect at first, but we will eventually “teach” our **Perceptron** using **back-propagation** so it can effectively tune these **weights** so the first value in the **Input** vector directly points to the **Output**.
 
-![][image1]
+
+```mermaid
+
+```
 
 This **Perceptron** diagram has the **Input** and **Output** layers labeled for one example.
 
@@ -66,11 +71,15 @@ This **Perceptron** diagram has the **Input** and **Output** layers labeled for 
 
 Again, each **Synapse** needs an associated **Weighting** which is what we have randomly initialized in our code thus far. It will vary each time you run your code (without a seed), but all we need to do is just give it a starting value and let it go from there. As the **Perceptron** “learns”, it will adjust these values. So as the **Inputs** are fed into the network, they will undergo a simple vector (dot) product that really just follows the formula below, where ***w*** is the synapse weighting, and ***x*** represents the neuron’s input value. This is summed for the the total amount of input neurons, ***i**.*
 
-![][image2]
+```math
+∑_i w_i · x_i
+```
 
 For this project I won’t continue with that notation, however it’s beneficial to familiarize yourself with it at some point. Let’s also visually look at a quick example to see what we are about to implement in our code.
 
-![][image3]
+```mermaid
+
+```
 
 In the example above from Fig. 2, I randomly set the **Synapse** **Weighting** to:
 
@@ -81,7 +90,10 @@ In the example above from Fig. 2, I randomly set the **Synapse** **Weighting** t
 
 Each of those values represent a “strength” for our synapse. Since we will be using a random generator, the *initial* values will start somewhere between 0 and 1\. The larger the number, the more that specific **Synapse**, or path, is of importance. For the finalized model we are creating, the first **Synapse** at the top should be weighted very high, and the others should be very low and nearly “off”, since our Output is ultimately ONLY determined by the first value of our Input vector. Fig 3\. visually depicts what we could imagine our **NN** to look *after* it has completed its training.
 
-![][image4]
+
+```mermaid
+
+```
 
 Next, let’s calculate the current value of the **Output** layer by summing the product of each **Synapse’s Weight** by the **Input** **Value**.
 
@@ -97,25 +109,34 @@ There is no particular reason why I chose **0.9** in this case, but for our exam
 
 A better approach to quantifying our activation is to use a **Sigmoid** function. There are many other activation functions such as **Relu**, and **Tanh**, but for now we will just focus on the **Sigmoid** function to better understand how activation functions are used. First, let’s take a look at what the **Sigmoid** function looks like.
 
-![][image5]
+```math
+𝜎(x) = \frac{1}{1+ℯ^{-x}}
+```
 
-![][image6]
+```mermaid
+
+```
 
 Essentially the **Sigmoid** function just scrunches the entire real number line between **0** and **1**. In this case, if our **Output** layer results in a large number, the final **Output** will be close to **1** after it has passed through the **Sigmoid** function. There are a few reasons why this is very useful in **NN**s, but being able to differentiate this function and use it for **back-propagation** is very important. The **Sigmoid** function is also commonly used when outputting a probability is desired (which is exactly what we need for this project). In other words, it can be also be viewed as a quantitative way for your model to make a *guess* based on the final output. For now, let’s define our **Sigmoid** function in our code and we will revisit the concept of **back-propagation** shortly after.
 
+```py
 def sigmoid(self, x):
 
-   return 1 / (1 \+ np.exp(-x))
+   return 1 / (1 + np.exp(-x))
+```
 
 Any input value, **x**, will return a value between **0** and **1**. Next, we will need to define the *derivative* of our **Sigmoid** function to use later for back-prop. You will occasionally see this function simplified differently, but for clarity I am leaving it in its full differentiated form.
 
-def sigmoid\_deriv(self, x):
+```py
+def sigmoid_deriv(self, x):
 
-    return np.exp(-x)/((1 \+ np.exp(-x))\*\*2)
+    return np.exp(-x)/((1 + np.exp(-x))**2)
+```
 
 Now, this brings us to the most important part of the program; the training function. For this, I think it is best that I present the code first and then explain what each line is doing afterwards.
 
-def train(self, inputs, real\_outputs, its, lr):
+```py
+def train(self, inputs, real_outputs, its, lr):
 
    delta\_weights \= np.zeros((4,7))
 
