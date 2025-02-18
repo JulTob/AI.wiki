@@ -114,7 +114,7 @@ Weights will vary each time you run your code (without a seed), but all we need 
 - $x$ represents input values.
 
 ```mermaid
-graph LR
+graph TD
     subgraph Input
         A@{ shape: hex, label: "1"}
         B@{ shape: hex, label: "0" }
@@ -145,32 +145,55 @@ In the example above we randomly set the **Synapse** **Weighting** to:
 * **0.12**  
 * **0.56**
 
-Each of those values represent a “strength” for our synapse. Since we will be using a random generator, the *initial* values will start somewhere between 0 and 1\. The larger the number, the more that specific **Synapse**, or path, is of importance. For the finalized model we are creating, the first **Synapse** at the top should be weighted very high, and the others should be very low and nearly “off”, since our Output is ultimately ONLY determined by the first value of our Input vector. Fig 3\. visually depicts what we could imagine our **NN** to look *after* it has completed its training.
+Each of those values represent a “strength” for our synapse. Since we will be using a random generator, the *initial* values will start somewhere between 0 and 1\. The larger the number, the more that specific **Synapse**, or path, is of importance. 
 
+But how do we determine the value of the output?
 
-```mermaid
+## Defining the Activation Function
 
+Next, let’s calculate the value of the **Output** layer by summing the product of each **Synapse’s Weight** by the **Input** **Value**.
+
+```math
+(0.34)(1) + (0.86)(0) + (0.12)(1) + (0.56)(1) = 1.02
 ```
-
-Next, let’s calculate the current value of the **Output** layer by summing the product of each **Synapse’s Weight** by the **Input** **Value**.
-
-(0.34)(1) \+ (0.86)(0) \+ (0.12)(1) \+ (0.56)(1) \= **1.02**
 
 An important concept at this point is understanding what the **Output** layer value of **1.02** represents. Currently, this arbitrary value represents how “activated” our neuron is. Since this is a binary classifier, we must determine a **threshold** to output either a **1** or **0**. Since we are creating this **Perceptron** from scratch, we could set this threshold to anything we want. For instance, we could hypothetically use the logic:
 
-if Neuron Output \< **0.9** then Classifier Output \= **0**
+```py
+For Classifier:
+  if Input < 0.9, then: Output = 0
+  if Input ≥ 0.9, then: Output = 1
+```
 
-`if Neuron Output ≥` **0.9** then Classifier Output \= **1**
+There is no particular reason why I chose **0.9** in this case, but for our example above, applying this logic to our classifier *would* result in an output of **1**.
 
-There is no particular reason why I chose **0.9** in this case, but for our example above, applying this logic to our classifier *would* result in an output of **1**. This is an example of a **Heaviside step** **function** **activation**. There are many reasons why this is not used, especially in a **NN** that utilizes **back-propagation** since a **Heaviside** **function** is not differentiable, so we must ultimately use a different function if we intend to use some form of **back-propagation**.
+This is an example of a **Heaviside step** **function** **activation**. 
+
+There are many reasons why this is not used, especially in a **NN** that utilizes **back-propagation** since a **Heaviside** **function** is not differentiable, so we must ultimately use a different function if we intend to use some form of **back-propagation**.
 
 A better approach to quantifying our activation is to use a **Sigmoid** function. There are many other activation functions such as **Relu**, and **Tanh**, but for now we will just focus on the **Sigmoid** function to better understand how activation functions are used. First, let’s take a look at what the **Sigmoid** function looks like.
 
 ```math
 𝜎(x) = \frac{1}{1+ℯ^{-x}}
 ```
-
+```py
+def sigmoid(self, x):
+    return 1 / (1 + np.exp(-x))
+```
 ```mermaid
+---
+config:
+    xyChart:
+        width: 900
+        height: 600
+    themeVariables:
+        xyChart:
+            titleColor: "#ff0000"
+---
+xychart-beta
+    x-axis -10 --> 10
+    y-axis -0.5 --> 1.2
+    line [0.000045397868702434395, 0.00012339457598623172, 0.0003353501304664781, 0.0009110511944006454, 0.0024726231566347743, 0.0066928509242848554, 0.01798620996209156, 0.04742587317756678, 0.11920292202211755, 0.2689414213699951, 0.5, 0.7310585786300049, 0.8807970779778825, 0.9525741268224334, 0.9820137900379085, 0.9933071490757153, 0.9975273768433653, 0.9990889488055994, 0.9996646498695336, 0.9998766054240137 ]
 
 ```
 
@@ -186,46 +209,36 @@ Any input value, **x**, will return a value between **0** and **1**. Next, we wi
 
 ```py
 def sigmoid_deriv(self, x):
-
     return np.exp(-x)/((1 + np.exp(-x))**2)
 ```
 
-Now, this brings us to the most important part of the program; the training function. For this, I think it is best that I present the code first and then explain what each line is doing afterwards.
+## 🛤️ Training the Perceptron
+Now, this brings us to the most important part of the program; the training function. 
 
 ```py
 def train(self, inputs, real_outputs, its, lr):
-
-   delta\_weights \= np.zeros((4,7))
-
+   delta_weights = np.zeros((4,7))
    for iteration in (range(its)):
+       # Forward Pass
+       z = np.dot(inputs, self.syn_weights)
+       activation = self.sigmoid(z)
 
-       **\# Forward Pass**
-
-       z \= np.dot(inputs, self.syn\_weights)
-
-       activation \= self.sigmoid(z)
-
-       **\# Backward Pass**
-
+       # Backward Pass
        for i in range(7):
-
-           cost \= (activation\[i\] \- real\_outputs\[i\])\*\*2
-
-           cost\_prime \= 2\*(activation\[i\] \- real\_outputs\[i\])
-
+           cost_prime = 2*(activation[i] - real_outputs[i])
            for n in range(4):
+               delta_weights[n][i] = cost_prime * inputs[i][n] *         self.sigmoid_deriv(z[i])
 
-           delta\_weights\[n\]\[i\] \= cost\_prime \* inputs\[i\]\[n\] \*         self.sigmoid\_deriv(z\[i\])
+   delta_avg = np.array([np.average(delta_weights, axis=1)]).T
 
-   delta\_avg \= np.array(\[np.average(delta\_weights, axis=1)\]).T
-
-   self.syn\_weights \= self.syn\_weights \- delta\_avg\*lr
+   self.syn_weights -=  - delta_av * lr
+```
 
 The function ***train*** will take the parameters:
 
 **inputs**; our input array defined above
 
-**real\_outputs**; the expected output array, also defined above
+**real_outputs**; the expected output array, also defined above
 
 **its**; number of *iterations* to loop through
 
@@ -485,4 +498,97 @@ So there you have it… a fully functional **Perceptron** that can effectively l
 
 ---
 
+## Training the Perceptron
+
+The **training function** updates weights using back-propagation.
+
+```python
+def train(self, inputs, real_outputs, iterations, lr):
+    delta_weights = np.zeros((4,7))
+    for iteration in range(iterations):
+        # Forward Pass
+        z = np.dot(inputs, self.synapse_weights)
+        activation = self.sigmoid(z)
+
+        # Backward Pass
+        for i in range(7):
+            cost_prime = 2 * (activation[i] - real_outputs[i])
+            for n in range(4):
+                delta_weights[n][i] = cost_prime * inputs[i][n] * self.sigmoid_deriv(z[i])
+
+        delta_avg = np.array([np.average(delta_weights, axis=1)]).T
+        self.synapse_weights -= delta_avg * lr
+```
+
+The **learning rate (lr)** controls the step size of weight updates.
+
+## Testing the Perceptron
+
+Once trained, we test it on new data:
+
+```python
+def results(self, inputs):
+    return self.sigmoid(np.dot(inputs, self.synapse_weights))
+```
+
+### Running the Model
+
+```python
+if __name__ == "__main__":
+    ts_input = np.array([
+        [0,0,1,0],
+        [1,1,1,0],
+        [1,0,1,1],
+        [0,1,1,1],
+        [0,1,0,1],
+        [1,1,1,1],
+        [0,0,0,0]
+    ])
+
+    ts_output = np.array([[0,1,1,0,0,1,0]]).T
+    testing_data = np.array([
+        [0,1,1,0],
+        [0,0,0,1],
+        [0,1,0,0],
+        [1,0,0,1],
+        [1,0,0,0],
+        [1,1,0,0],
+        [1,0,1,0]
+    ])
+
+    lr = 10
+    steps = 10000
+
+    perceptron = Perceptron()
+    perceptron.train(ts_input, ts_output, steps, lr)
+
+    results = [perceptron.results(x).tolist() for x in testing_data]
+    print("Results:", np.ravel(np.rint(results)))
+    print("Final Synapse Weights:", perceptron.synapse_weights)
+```
+
+## Summary
+
+- **Perceptrons** are foundational in **Neural Networks**.
+- Training involves **forward propagation** (prediction) and **back-propagation** (weight update).
+- We use the **sigmoid activation function** for binary classification.
+- The **learning rate** and **iterations** significantly impact training efficiency.
+- Testing on new data confirms learning success.
+
+## Further Exploration
+
+Try experimenting with:
+
+- Different activation functions (**ReLU**, **Tanh**)
+- Adjusting **learning rate** and **iterations**
+- Expanding to **multi-layer networks**
+
+
+
+
+---
 If you want to learn more about how **Neural** **Networks** work then I strongly encourage you to explore more and see if you can expand on this project\! I’ve linked some great resources below that have been a lot of help for me.
+
+
+
+ 
