@@ -5,7 +5,6 @@
 src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Tekniska_museet_-_BugWarp_%2857%29_cropped.jpg/1920px-Tekniska_museet_-_BugWarp_%2857%29_cropped.jpg" 
 alt="Me looking at the mirror." 
  width="250" 
-height="150" 
 align="right">
 
 
