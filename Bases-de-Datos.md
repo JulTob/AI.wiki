@@ -77,6 +77,22 @@ graph LR
 ```
 
 
+# **Tablas de Datos**
+
+| Tabla |
+| ---- |
+| Conjunto conexo de Información del mismo tipo. |
+
+> |  **Registro** |
+> | ---- |
+> | Unidad Elemental de Información de una Tabla. |
+> > |  **Campo** |
+> > | ---- |
+> > | Unidad Elemental de Información del Registro. |
+> > > | **Registro** |
+> > > | ---- |
+> > > | Cada entrada con campos específicos.  **Atributo** Campo perteneciente a un registro específico. |
+
 
 
 
