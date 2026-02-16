@@ -30,5 +30,13 @@ To understand AI, therefore, is not just to understand a tool, but to explore th
 
 
 
+# Intelligence? 
 
+Intelligence, in the context of Artificial Intelligence, can be understood as the capacity of a system to process information in ways that resemble human cognition: calculating, reasoning, identifying patterns and analogies, learning from experience, storing and retrieving knowledge, solving problems, and adapting to new situations. 
+
+Rather than being a single ability, intelligence is multifaceted. 
+
+Psychologist Howard Gardner proposed that humans exhibit multiple forms of intelligence, including interpersonal intelligence: the ability to understand the emotions, beliefs, and intentions of others. This perspective is especially relevant to AI, because modern intelligent systems increasingly attempt to model and interact with human behavior, from conversational assistants that interpret intent to recommendation systems that anticipate preferences. 
+
+Studying intelligence through AI therefore not only advances technology but also deepens our understanding of what it means to perceive, learn, and relate in complex environments.
 
