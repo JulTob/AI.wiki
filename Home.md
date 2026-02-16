@@ -66,5 +66,6 @@ this is the foundation of most machine learning models.
 
 Modern AI increasingly blends both approaches: learning probabilistic patterns inductively while applying structured logic deductively. The interplay between these two forms of reasoning is what allows AI systems to not only recognize patterns but also justify actions and make coherent decisions in complex environments.
 
+Artificial intelligence is a broad discipline focused on building systems capable of solving _real world_ problems by mimicking aspects of human intelligence. It spans several interconnected fields: machine learning enables computers to learn patterns from data and make predictions on unseen situations; logic provides formal rules and reasoning frameworks for decision-making and inference; search algorithms explore possible solutions efficiently, as seen in strategic games and optimization tasks; artificial neural networks draw inspiration from biological brains to power applications such as speech recognition and robotics; genetic algorithms apply evolutionary principles like selection and mutation to discover high-quality solutions; and knowledge representation focuses on structuring information so machines can interpret, reason, and act intelligently. Together, these areas form the conceptual foundation that allows modern AI systems to perceive, learn, reason, and adapt.
 
 
