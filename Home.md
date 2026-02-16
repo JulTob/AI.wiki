@@ -49,7 +49,7 @@ Intelligence can be understood as a constellation of capabilities rather than a 
   The process of navigating from a current state to a desired goal under constraints. 
 - ### **Perception**
   Allows a system to interpret signals from its environment.
-- ### Expression**
+- ### **Expression**
   Enables it to communicate decisions, knowledge, or creativity outward. 
 
 Together, these components form a feedback loop: perception provides data, learning extracts patterns, reasoning organizes them, problem solving applies them, and expression externalizes the result. In artificial intelligence, designing systems that integrate these abilities coherently is what transforms computation into behavior that appears intelligent.
